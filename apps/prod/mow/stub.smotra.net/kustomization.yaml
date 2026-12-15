@@ -1,4 +1,0 @@
-resources:
-  - app
-  - ingress
-namespace: stub-smotra-net
