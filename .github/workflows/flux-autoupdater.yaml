@@ -22,6 +22,9 @@ jobs:
       - name: Check for updates
         id: update
         run: |
+          CURRENT="$(sed -n 's/^# Flux Version: //p' ./clusters/prod/mow/flux-system/gotk-components.yaml | head -1)"
+          echo "current_version=$CURRENT" >> $GITHUB_OUTPUT
+
           flux install \
             --components-extra=image-reflector-controller,image-automation-controller \
             --export > ./clusters/prod/mow/flux-system/gotk-components.yaml
@@ -47,7 +50,7 @@ jobs:
           # Create branch and commit
           git checkout -b "$BRANCH_NAME"
           git add .
-          git commit -m "Update to ${{ steps.update.outputs.flux_version }}"
+          git commit -m "Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}"
           git push -f origin "$BRANCH_NAME"
           
           # Create or update PR using GitHub CLI
@@ -59,8 +62,8 @@ jobs:
             PR_URL="$(gh pr create \
               --base main \
               --head "$BRANCH_NAME" \
-              --title "Update to ${{ steps.update.outputs.flux_version }}" \
-              --body "${{ steps.update.outputs.flux_version }}")"
+              --title "Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}" \
+              --body "Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}")"
             echo "Created PR #${PR_URL##*/}: $PR_URL"
           fi
   components-on-nj:
@@ -73,6 +76,9 @@ jobs:
       - name: Check for updates
         id: update
         run: |
+          CURRENT="$(sed -n 's/^# Flux Version: //p' ./clusters/prod/nj/flux-system/gotk-components.yaml | head -1)"
+          echo "current_version=$CURRENT" >> $GITHUB_OUTPUT
+
           flux install \
             --components-extra=image-reflector-controller,image-automation-controller \
             --export > ./clusters/prod/nj/flux-system/gotk-components.yaml
@@ -99,7 +105,7 @@ jobs:
           BRANCH_NAME="update-flux-nj"
           git checkout -b "$BRANCH_NAME"
           git add .
-          git commit -m "Update to ${{ steps.update.outputs.flux_version }}"
+          git commit -m "Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}"
           git push -f origin "$BRANCH_NAME"
           
           # Create or update PR using GitHub CLI
@@ -111,7 +117,7 @@ jobs:
             PR_URL="$(gh pr create \
               --base main \
               --head "$BRANCH_NAME" \
-              --title "Update to ${{ steps.update.outputs.flux_version }}" \
-              --body "${{ steps.update.outputs.flux_version }}")"
+              --title "Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}" \
+              --body "Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}")"
             echo "Created PR #${PR_URL##*/}: $PR_URL"
           fi
