@@ -34,6 +34,7 @@ jobs:
       - name: Create Pull Request
         env:
           GH_TOKEN: ${{ github.token }}
+          MESSAGE: Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}
         run: |
           BRANCH_NAME="update-flux-mow"
           
@@ -50,7 +51,7 @@ jobs:
           # Create branch and commit
           git checkout -b "$BRANCH_NAME"
           git add .
-          git commit -m "Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}"
+          git commit -m "$MESSAGE"
           git push -f origin "$BRANCH_NAME"
           
           # Create or update PR using GitHub CLI
@@ -62,8 +63,8 @@ jobs:
             PR_URL="$(gh pr create \
               --base main \
               --head "$BRANCH_NAME" \
-              --title "Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}" \
-              --body "Update Mow from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}")"
+              --title "$MESSAGE" \
+              --body "$MESSAGE")"
             echo "Created PR #${PR_URL##*/}: $PR_URL"
           fi
   components-on-nj:
@@ -88,6 +89,7 @@ jobs:
       - name: Create Pull Request
         env:
           GH_TOKEN: ${{ github.token }}
+          MESSAGE: Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}
         run: |
           BRANCH_NAME="update-flux-nj"
 
@@ -105,7 +107,7 @@ jobs:
           BRANCH_NAME="update-flux-nj"
           git checkout -b "$BRANCH_NAME"
           git add .
-          git commit -m "Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}"
+          git commit -m "$MESSAGE"
           git push -f origin "$BRANCH_NAME"
           
           # Create or update PR using GitHub CLI
@@ -117,7 +119,7 @@ jobs:
             PR_URL="$(gh pr create \
               --base main \
               --head "$BRANCH_NAME" \
-              --title "Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}" \
-              --body "Update NJ from ${{ steps.update.outputs.current_version }} to ${{ steps.update.outputs.flux_version }}")"
+              --title "$MESSAGE" \
+              --body "$MESSAGE")"
             echo "Created PR #${PR_URL##*/}: $PR_URL"
           fi
